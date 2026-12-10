@@ -196,6 +196,7 @@ def reset_jev_sentiment_state() -> None:
         "jev_tag_definitions",
         "jev_tagging_mode",
         "rapid_primary_sentiment_scale",
+        "rapid_prepared_sentiment_scale",
         "jev_tag_config_fingerprint",
         "jev_analysis_context_fingerprint",
         "rapid_sample_scope_signature",
@@ -1196,6 +1197,7 @@ if st.session_state.jev_sentiment_section == "Prepare Sample":
         st.session_state.jev_tag_config_fingerprint = next_fingerprint
         st.session_state.jev_analysis_context_fingerprint = current_context
         st.session_state.rapid_sample_scope_signature = current_scope
+        st.session_state.rapid_prepared_sentiment_scale = selected_scale
         st.session_state.jev_sentiment_sample_mode = sample_mode
         st.session_state.jev_sentiment_sample_size = sample_size_used
         st.session_state.jev_sentiment_full_override = full_override

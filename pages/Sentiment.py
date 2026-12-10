@@ -59,6 +59,7 @@ from utils.api_meter import (
 )
 from processing.report_observation_freshness import sentiment_observation_fingerprint
 from utils.ai_checkpoints import record_checkpoint_progress, render_checkpoint_save_reminder, reset_workflow_checkpoints
+from utils.io import AGILITY_SOURCE_ROW_COLUMN
 from ui.page_help import set_page_help_context
 
 warnings.filterwarnings("ignore")
@@ -717,7 +718,7 @@ if st.session_state.sentiment_section == "Run":
         st.write(st.session_state.get("highlight_keyword", []))
     with st.expander("Grouped sentiment dataset preview", expanded=False):
         st.dataframe(
-            st.session_state.df_sentiment_unique.head(200),
+            st.session_state.df_sentiment_unique.head(200).drop(columns=[AGILITY_SOURCE_ROW_COLUMN], errors="ignore"),
             use_container_width=True,
             hide_index=True,
         )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 import warnings
 
 import pandas as pd
@@ -11,6 +12,7 @@ from utils.deployment import rapid_labeling_enabled
 from utils.time_display import format_local_timestamp
 from utils.download_freshness import content_fingerprint, frame_fingerprint, workbook_fingerprint
 
+from processing.agility_reimport import agility_reimport_labels, build_agility_reimport_csv
 from processing.download_exports import (
     build_clean_workbook_bytes,
     build_report_copy_docx_bytes,
@@ -31,7 +33,7 @@ from processing.report_observation_freshness import established_report_regenerat
 warnings.filterwarnings("ignore")
 
 st.title("Download")
-st.caption("Build and download the cleaned workbook, Word report, and NotebookLM bundle.")
+st.caption("Download the cleaned workbook, Word report, NotebookLM bundle, or Agility re-import CSV.")
 set_page_help_context(st.session_state, "Download")
 
 if not st.session_state.get("standard_step", False):
@@ -247,6 +249,46 @@ if build_nlm or "notebooklm_zip_bytes" in st.session_state:
         "notebooklm_zip", "NotebookLM bundle", f"NLM_prepared_data-{info.get('client_short', 'Client')}.zip",
         fingerprint=notebook_key, button_key="download_notebooklm_bundle", summary=summary,
     )
+
+st.divider()
+st.subheader("Agility re-import CSV")
+
+original_csv = st.session_state.get("agility_original_csv")
+if original_csv is None:
+    st.caption("Start a session from the original Agility CSV to use this download.")
+else:
+    agility_sources = agility_reimport_labels(
+        st.session_state,
+        rapid_eligible=rapid_enabled and rapid_scope_matches and rapid_context_matches,
+    )
+    if not agility_sources:
+        st.caption("Apply final sentiment labels in a three-way Sentiment or Rapid Labeling run to enable this download.")
+    else:
+        st.warning(
+            "Agility currently creates duplicate stories when sentiment differs. "
+            "Wait for the importer fix before uploading this CSV."
+        )
+        if len(agility_sources) == 1:
+            agility_source = next(iter(agility_sources))
+            st.caption(f"{len(agility_sources[agility_source]):,} labeled rows from {agility_source}.")
+        else:
+            agility_source = st.selectbox(
+                "Sentiment source",
+                options=list(agility_sources),
+                index=None,
+                placeholder="Choose one source",
+                format_func=lambda source: f"{source} ({len(agility_sources[source]):,} rows)",
+                key="_agility_reimport_source",
+            )
+        if agility_source is not None:
+            st.download_button(
+                "Download Agility re-import CSV",
+                data=partial(build_agility_reimport_csv, original_csv, agility_sources[agility_source]),
+                file_name=f"{st.session_state.export_name} - Agility re-import.csv",
+                mime="text/csv",
+                on_click="ignore",
+                key="download_agility_reimport",
+            )
 
 st.divider()
 client_name = st.session_state.client_name

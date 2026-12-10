@@ -4,6 +4,7 @@ import re
 import warnings
 import pandas as pd
 import streamlit as st
+from processing.agility_reimport import agility_csv_matches_upload
 from ui.page_help import set_page_help_context
 from utils.formatting import format_number
 from utils.io import (
@@ -76,6 +77,12 @@ if not st.session_state.upload_step:
                 st.session_state.df_untouched,
                 st.session_state.df_traditional,
             )
+
+            st.session_state.pop("agility_original_csv", None)
+            if uploaded_file.name.lower().endswith(".csv"):
+                source = uploaded_file.getvalue()
+                if agility_csv_matches_upload(source, st.session_state.df_untouched):
+                    st.session_state.agility_original_csv = source
 
             if "AVE" in st.session_state.df_traditional.columns:
                 st.session_state.ave_col = "AVE"

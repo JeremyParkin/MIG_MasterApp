@@ -29,6 +29,7 @@ from processing.ai_sentiment import (
     build_final_sentiment_series,
 )
 from utils.deployment import rapid_labeling_enabled
+from utils.io import AGILITY_SOURCE_ROW_COLUMN
 from processing.jev_sentiment import (
     JEV_SHARED_RESULT_COLUMNS,
     RAPID_LABELING_SAMPLE_SHEET_NAME,
@@ -2518,6 +2519,8 @@ def build_clean_workbook_bytes(
         }
 
         for sheet_name, clean_df, header, tab_color in sheets:
+            if session_state.get("agility_original_csv") is not None and AGILITY_SOURCE_ROW_COLUMN in clean_df:
+                clean_df = clean_df.drop(columns=[AGILITY_SOURCE_ROW_COLUMN])
             clean_df.to_excel(writer, sheet_name=sheet_name, startrow=0 if header else 1, header=header, index=False)
             ws = writer.sheets[sheet_name]
             ws.set_tab_color(tab_color)

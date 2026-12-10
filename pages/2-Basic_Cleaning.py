@@ -25,7 +25,7 @@ from processing.story_grouping import (
 )
 
 from utils.formatting import format_number, NUMERIC_FORMAT_DICT
-from utils.io import normalize_uploaded_dataframe
+from utils.io import AGILITY_SOURCE_ROW_COLUMN, normalize_uploaded_dataframe
 
 warnings.filterwarnings("ignore")
 
@@ -92,6 +92,7 @@ def reset_to_post_upload_baseline() -> None:
     baseline_df = build_post_upload_baseline_df()
     preserved_values = {
         "df_untouched": st.session_state.get("df_untouched", pd.DataFrame()),
+        "agility_original_csv": st.session_state.get("agility_original_csv"),
         "df_traditional": baseline_df,
         "uploaded_filename": st.session_state.get("uploaded_filename"),
         "original_ave_col": st.session_state.get("original_ave_col"),
@@ -129,6 +130,8 @@ def get_pre_standard_source_df() -> pd.DataFrame:
 def run_basic_cleaning_stage_1() -> None:
     start = time.time()
     source_df = get_pre_standard_source_df()
+    if st.session_state.get("agility_original_csv") is not None:
+        source_df[AGILITY_SOURCE_ROW_COLUMN] = source_df.index
     cleaning_results = run_standard_cleaning(
         df=source_df,
         merge_online=st.session_state.basic_cleaning_merge_online,
@@ -241,7 +244,7 @@ def render_preview_dataframe(df: pd.DataFrame, preview_rows: int = 1000) -> None
         st.info("No data available.")
         return
 
-    preview_df = df.head(preview_rows).copy()
+    preview_df = df.head(preview_rows).drop(columns=[AGILITY_SOURCE_ROW_COLUMN], errors="ignore")
     cell_count = preview_df.shape[0] * preview_df.shape[1]
 
     st.caption(f"Showing first {min(len(df), preview_rows):,} rows of {len(df):,}.")

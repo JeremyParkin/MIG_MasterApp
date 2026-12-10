@@ -46,6 +46,9 @@ def detect_original_ave_col(df: pd.DataFrame) -> str | None:
     return ave_candidates[0] if ave_candidates else None
 
 
+AGILITY_SOURCE_ROW_COLUMN = "_agility_source_row"
+
+
 def normalize_uploaded_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     """
     Normalize uploaded CSV/XLSX data into a consistent internal schema
