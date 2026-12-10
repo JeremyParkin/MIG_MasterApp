@@ -29,7 +29,7 @@ from processing.ai_sentiment import (
     build_final_sentiment_series,
 )
 from utils.deployment import rapid_labeling_enabled
-from utils.io import AGILITY_SOURCE_ROW_COLUMN
+from processing.agility_reimport import AGILITY_SOURCE_ROW_COLUMN
 from processing.jev_sentiment import (
     JEV_SHARED_RESULT_COLUMNS,
     RAPID_LABELING_SAMPLE_SHEET_NAME,

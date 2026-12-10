@@ -5,9 +5,7 @@ import io
 
 import pandas as pd
 
-from utils.io import AGILITY_SOURCE_ROW_COLUMN
-
-
+AGILITY_SOURCE_ROW_COLUMN = "_agility_source_row"
 AGILITY_SENTIMENT_LABELS = {
     "POSITIVE": "POSITIVE",
     "NEUTRAL": "NEUTRAL",

@@ -6,12 +6,13 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from processing.agility_reimport import (
+    AGILITY_SOURCE_ROW_COLUMN,
     agility_csv_matches_upload,
     agility_reimport_labels,
     build_agility_reimport_csv,
 )
 from processing.basic_cleaning_pipeline import run_basic_cleaning_pipeline
-from utils.io import AGILITY_SOURCE_ROW_COLUMN, normalize_uploaded_dataframe
+from utils.io import normalize_uploaded_dataframe
 
 
 def test_reimport_preserves_original_csv_fields_and_order():

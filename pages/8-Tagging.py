@@ -57,7 +57,7 @@ from utils.api_meter import (
 )
 from processing.report_observation_freshness import tagging_observation_fingerprint
 from utils.ai_checkpoints import record_checkpoint_progress, render_checkpoint_save_reminder, reset_workflow_checkpoints
-from utils.io import AGILITY_SOURCE_ROW_COLUMN
+from processing.agility_reimport import AGILITY_SOURCE_ROW_COLUMN
 from ui.page_help import set_page_help_context
 from ui.tagging_review_view import render_tagging_review_page
 
